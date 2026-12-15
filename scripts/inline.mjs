@@ -17,6 +17,9 @@ html = html.replace(/<script type="module"[^>]*src="\.\/([^"]+)"[^>]*><\/script>
   return `<script type="module">${js}</script>`
 })
 
+// the built page is the app itself, so drop the Pages redirect from it
+html = html.replace(/\s*<script id="pages-redirect">[\s\S]*?<\/script>/, '')
+
 writeFileSync(join(dist, 'index.html'), html)
 copyFileSync(join(dist, 'index.html'), 'biba-advisor.html')
 console.log('standalone build: dist/index.html, biba-advisor.html')
