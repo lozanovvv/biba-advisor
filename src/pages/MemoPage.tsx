@@ -1,5 +1,5 @@
 // by lozanovvv_
-import { ArrowUpRight, Heart, ListChecks, Plus, Settings, Trash2 } from 'lucide-react'
+import { ArrowUpRight, Copy, Heart, ListChecks, Plus, Settings, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ServerPicker from '../components/ServerPicker'
@@ -21,6 +21,7 @@ export default function MemoPage() {
   const [custom, setCustom] = useStored<MemoBlock[]>(`memo-custom:${pack.id}`, [])
   const [q, setQ] = useState('')
   const [tab, setTab] = useState<'all' | 'fav'>('all')
+  const [openKey, setOpenKey] = useState<string | null>(null)
   const [showSettings, setShowSettings] = useState(false)
   const [editBlock, setEditBlock] = useState<MemoBlock | null>(null)
   // by lozanovvv_
@@ -52,19 +53,33 @@ export default function MemoPage() {
     toast((await copyText(text)) ? 'Скопировано в буфер' : 'Не удалось скопировать')
   }
 
-  const Row = ({ c, a, p, sub }: { c: LawCode; a: LawArticle; p?: LawPart; sub?: boolean }) => {
+  // a plain render function (not a component) so rows keep their DOM between renders
+  const row = ({ c, a, p, sub }: { c: LawCode; a: LawArticle; p?: LawPart; sub?: boolean }) => {
     const k = key(c, a, p)
     const pun = p ? p.punishment : a.punishment
+    const title = p?.title ?? (p ? p.text : a.title)
+    const body = p ? (p.title ? p.text : undefined) : a.text
+    const isOpen = openKey === k
+    const toggle = () => setOpenKey(isOpen ? null : k)
+    // by lozanovvv_
     return (
-      <div className={'memo-art' + (sub ? ' sub' : '')} role="button" tabIndex={0} onClick={() => copy(c, a, p)} onKeyDown={(e) => e.key === 'Enter' && copy(c, a, p)} title="Нажмите, чтобы скопировать">
+      <div key={k} className={'memo-art' + (sub ? ' sub' : '') + (isOpen ? ' open' : '')} role="button" tabIndex={0} aria-expanded={isOpen} onClick={toggle} onKeyDown={(e) => e.key === 'Enter' && toggle()}>
         <span className="n">{a.num}{p ? ` ч.${p.num}` : ''}</span>
         <span>
-          <div className="t">{p?.title ?? (p ? p.text : a.title)}</div>
+          <div className="t">{title}</div>
           {pun && <div className="p">{pun}</div>}
         </span>
         <button className={'fav-btn' + (favs.includes(k) ? ' on' : '')} title="В избранное" onClick={(e) => { e.stopPropagation(); toggleFav(k) }}>
           <Heart size={15} fill={favs.includes(k) ? 'currentColor' : 'none'} />
         </button>
+        {/* by lozanovvv_ */}
+        <div className="memo-more">
+          <div>
+            {body && <p>{body}</p>}
+            {a.note && !p && <p className="faint">{a.note}</p>}
+            <button className="btn sm" tabIndex={isOpen ? 0 : -1} onClick={(e) => { e.stopPropagation(); copy(c, a, p) }}><Copy size={13} /> Скопировать</button>
+          </div>
+        </div>
       </div>
     )
   }
@@ -77,7 +92,7 @@ export default function MemoPage() {
           <button className="btn ghost sm" onClick={() => setShowSettings(true)}>Настройки <Settings size={14} /></button>
         </div>
         <input className="input" style={{ height: 52, borderRadius: 12, background: 'var(--card)' }} placeholder="Поиск по памятке…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="segmented" style={{ marginTop: 10 }}>
+        <div className="segmented slide" style={{ marginTop: 10, ['--seg-i' as string]: tab === 'all' ? 0 : 1, ['--seg-n' as string]: 2 }}>
           <button className={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}><ListChecks size={15} /> Все статьи</button>
           <button className={tab === 'fav' ? 'on' : ''} onClick={() => setTab('fav')}><Heart size={15} /> Избранные {favs.length ? `· ${favs.length}` : ''}</button>
         </div>
@@ -89,7 +104,7 @@ export default function MemoPage() {
             <h2><Link to={`/laws/${c.id}`}>{c.title} <ArrowUpRight size={13} className="faint" /></Link></h2>
             {c.articles.map((a) => {
               // by lozanovvv_
-              if (!a.parts?.length) return visible(c, a) ? <Row key={a.num} c={c} a={a} /> : null
+              if (!a.parts?.length) return visible(c, a) ? row({ c, a }) : null
               const parts = a.parts.filter((p) => visible(c, a, p))
               if (!parts.length) return null
               // by lozanovvv_
@@ -99,7 +114,7 @@ export default function MemoPage() {
                     <span className="n">{a.num}</span>
                     <span className="t">{a.title}</span>
                   </div>
-                  {parts.map((p) => <Row key={p.num} c={c} a={a} p={p} sub />)}
+                  {parts.map((p) => row({ c, a, p, sub: true }))}
                 </div>
               )
             })}

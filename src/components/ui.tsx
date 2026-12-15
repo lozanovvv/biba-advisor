@@ -12,18 +12,25 @@ export function toast(text: string) {
 export function ToastHost() {
   // by lozanovvv_
   const [text, setText] = useState<string | null>(null)
+  const [leaving, setLeaving] = useState(false)
   useEffect(() => {
     let timer = 0
+    let gone = 0
     pushToast = (t) => {
       setText(t)
+      setLeaving(false)
       clearTimeout(timer)
-      timer = window.setTimeout(() => setText(null), 1800)
+      clearTimeout(gone)
+      // slide out first, then unmount
+      timer = window.setTimeout(() => setLeaving(true), 1800)
+      gone = window.setTimeout(() => setText(null), 2050)
     }
     return () => {
+      // by lozanovvv_
       pushToast = null
     }
   }, [])
-  return text ? <div className="toast">{text}</div> : null
+  return text ? <div className={'toast' + (leaving ? ' leaving' : '')} key={text}>{text}</div> : null
 }
 // by lozanovvv_
 export function Modal(props: { title: string; sub?: string; onClose: () => void; children: ReactNode; foot?: ReactNode; large?: boolean }) {

@@ -652,9 +652,7 @@ h3 {
   background: var(--card);
 }
 /* by lozanovvv_ */
-.law-reader article.flash {
-  border-color: var(--accent);
-}
+
 
 .law-reader .part {
   margin-top: 10px;
@@ -1389,7 +1387,14 @@ h3 {
   from {
     opacity: 0;
     /* by lozanovvv_ */
-    transform: translate(-50%, 10px) scale(0.9);
+    transform: translate(-50%, 120%);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 60%) scale(0.96);
   }
 }
 /* by lozanovvv_ */
@@ -1458,12 +1463,16 @@ main.page,
 }
 
 .menu {
-  animation: blur-in 0.16s var(--ease-out) both;
+  animation: menu-in 0.15s var(--ease-out) both;
   transform-origin: top right;
 }
 
 .toast {
-  animation: pop 0.26s var(--ease-out) both;
+  animation: pop 0.4s var(--ease-out) both;
+}
+
+.toast.leaving {
+  animation: toast-out 0.22s ease-in both;
 }
 /* by lozanovvv_ */
 /* hover / press feedback */
@@ -1492,13 +1501,13 @@ main.page,
 .nav a:active,
 .nav button:active,
 .segmented button:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .list-item:active,
 .hit:active,
 .memo-art:active {
-  transform: scale(0.995);
+  transform: scale(0.99);
 }
 
 .hit:hover,
@@ -1540,13 +1549,12 @@ main.page,
 }
 /* by lozanovvv_ */
 /* soft edges on scrollable side lists */
-.law-toc,
 .doc-editor .preview-pane {
   mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 24px), transparent);
 }
 
 .law-reader article.flash {
-  transition: border-color 0.6s ease;
+  animation: flash 1.4s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1559,3 +1567,232 @@ main.page,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ===================================================================
+   Motion, part 2: search split view, expanding memo rows, sliding tabs.
+   by lozanovvv_
+   =================================================================== */
+@property --fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+/* by lozanovvv_ */
+@property --fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    /* by lozanovvv_ */
+    transform: scale(0.95);
+  }
+}
+/* by lozanovvv_ */
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes flash {
+  0% {
+    background: color-mix(in srgb, var(--accent) 22%, var(--card));
+    /* by lozanovvv_ */
+    border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+}
+/* by lozanovvv_ */
+/* edges fade only where there is more to scroll */
+.fade-edges {
+  mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+  transition: --fade-top 0.15s ease, --fade-bottom 0.15s ease;
+}
+
+mark {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  color: inherit;
+  /* by lozanovvv_ */
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+/* laws: the search box glides to the top and the page splits */
+.page.laws {
+  padding-top: 120px;
+  transition: padding-top 0.3s var(--ease-sheet), max-width 0.3s var(--ease-sheet);
+}
+/* by lozanovvv_ */
+.page.laws.searching {
+  max-width: 1500px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  display: grid;
+  grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.laws.searching .laws-left {
+  position: sticky;
+  /* by lozanovvv_ */
+  top: 72px;
+  /* by lozanovvv_ */
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 88px);
+}
+
+.laws-hits {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  /* by lozanovvv_ */
+  padding: 2px 4px 24px 2px;
+  /* by lozanovvv_ */
+  scrollbar-width: thin;
+}
+
+.laws-preview {
+  position: sticky;
+  top: 72px;
+  height: calc(100vh - 88px);
+  overflow: auto;
+  /* by lozanovvv_ */
+  padding: 0 6px 40px 2px;
+  scrollbar-width: thin;
+  animation: slide-in 0.3s var(--ease-out) both;
+}
+
+.laws-preview-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  /* by lozanovvv_ */
+  padding: 8px 0 10px;
+  background: var(--bg);
+}
+
+.laws-preview-head h2 {
+  margin: 0;
+  font-size: 17px;
+}
+/* by lozanovvv_ */
+button.hit {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  flex: none;
+}
+
+.hit.on {
+  border-color: var(--border-2);
+  /* by lozanovvv_ */
+  background: var(--card-2);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+@media (max-width: 1000px) {
+  .page.laws.searching {
+    display: block;
+    /* by lozanovvv_ */
+    padding-top: 24px;
+  }
+
+  .laws.searching .laws-left {
+    position: static;
+    max-height: none;
+  }
+
+  .laws-hits {
+    overflow: visible;
+    /* by lozanovvv_ */
+    mask-image: none;
+  }
+  /* by lozanovvv_ */
+  .laws-preview {
+    display: none;
+  }
+}
+
+/* memo rows open in place to show the full text */
+.memo-art {
+  grid-template-rows: auto 0fr;
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    transform var(--t-fast) var(--ease-out),
+    grid-template-rows 0.25s var(--ease-sheet);
+}
+/* by lozanovvv_ */
+.memo-art.open {
+  grid-template-rows: auto 1fr;
+  background: var(--card-2);
+  border-color: var(--border-2);
+}
+
+.memo-more {
+  grid-column: 1 / -1;
+  min-height: 0;
+  /* by lozanovvv_ */
+  overflow: hidden;
+  /* by lozanovvv_ */
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.memo-art.open .memo-more {
+  opacity: 1;
+}
+/* by lozanovvv_ */
+.memo-more > div {
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.memo-more p {
+  margin: 0;
+}
+
+/* tabs with a pill that slides under the active one */
+.segmented.slide {
+  position: relative;
+  /* by lozanovvv_ */
+  isolation: isolate;
+}
+
+.segmented.slide::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  bottom: 4px;
+  /* by lozanovvv_ */
+  left: 4px;
+  /* by lozanovvv_ */
+  width: calc((100% - 8px - (var(--seg-n) - 1) * 4px) / var(--seg-n));
+  border-radius: 9px;
+  background: var(--card-2);
+  transform: translateX(calc(var(--seg-i) * (100% + 4px)));
+  transition: transform 0.25s var(--ease-sheet);
+}
+
+.segmented.slide button.on {
+  background: transparent;
+}
+
+/* room under the last article so any article can be scrolled to the top */
+.laws-preview .law-reader {
+  padding-bottom: 45vh;
+}
+/* by lozanovvv_ */
